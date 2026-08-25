@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEFL 听力练习 - Conversation 专项</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --primary-dark: #1d4ed8;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --warning: #d97706;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.app-header {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: white;
+  padding: 16px 24px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-header .subtitle {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.app-header .back-btn {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.app-header .back-btn:hover { background: rgba(255,255,255,0.3); }
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  padding-bottom: 60px;
+}
+
+/* Category grid */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.category-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.category-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.category-card .icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.category-card .name {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.category-card .count {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Conversation list */
+.conv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conv-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.conv-item:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.conv-item .conv-num {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.conv-item .conv-title {
+  flex: 1;
+  font-size: 15px;
+}
+
+.conv-item .conv-info {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.conv-item .no-audio {
+  color: var(--warning);
+  font-size: 12px;
+}
+
+/* Practice view */
+.practice-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.audio-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+}
+
+.audio-section h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio-section h2 .conv-title {
+  color: var(--text-secondary);
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.audio-player-wrap {
+  background: var(--primary-light);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.audio-player-wrap audio {
+  width: 100%;
+}
+
+.audio-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+/* Questions */
+.questions-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+}
+
+.questions-section h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.question-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+
+.question-card:last-child { margin-bottom: 0; }
+
+.question-card .q-header {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.question-card .q-num {
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.question-card .q-text {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-left: 36px;
+}
+
+.option-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: 2px solid transparent;
+}
+
+.option-item:hover { background: var(--bg); }
+
+.option-item.selected {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+
+.option-item .opt-letter {
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 20px;
+}
+
+.option-item .opt-text {
+  font-size: 14px;
+}
+
+/* Submitted state */
+.option-item.correct {
+  background: var(--success-light);
+  border-color: var(--success);
+}
+
+.option-item.correct .opt-letter { color: var(--success); }
+
+.option-item.incorrect {
+  background: var(--danger-light);
+  border-color: var(--danger);
+}
+
+.option-item.incorrect .opt-letter { color: var(--danger); }
+
+.option-item.disabled { cursor: default; }
+
+.explanation {
+  margin-top: 10px;
+  margin-left: 36px;
+  padding: 10px 14px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text);
+  border-left: 3px solid var(--primary);
+  display: none;
+}
+
+.explanation.show { display: block; }
+
+.explanation .exp-label {
+  font-weight: 700;
+  color: var(--primary);
+  margin-right: 4px;
+}
+
+/* Submit button */
+.submit-section {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 40px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  padding: 10px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: var(--primary-light);
+}
+
+/* Score banner */
+.score-banner {
+  background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+  border: 1px solid #c7d2fe;
+  border-radius: var(--radius);
+  padding: 20px 28px;
+  text-align: center;
+  display: none;
+}
+
+.score-banner.show { display: block; }
+
+.score-banner .score {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.score-banner .score-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* Transcript */
+.transcript-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+
+.transcript-section.show { display: block; }
+
+.transcript-section h2 {
+  font-size: 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.transcript-content {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 16px 20px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.transcript-line {
+  margin-bottom: 6px;
+}
+
+.transcript-line .speaker {
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+/* Nav buttons */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Loading */
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.loading .spinner {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 16px 12px; }
+  .category-grid { grid-template-columns: repeat(2, 1fr); }
+  .audio-section, .questions-section, .transcript-section { padding: 16px; }
+  .option-list { margin-left: 0; }
+  .explanation { margin-left: 0; }
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <h1>TOEFL 听力练习</h1>
+      <div class="subtitle">Conversation 专项练习</div>
+    </div>
+    <button class="back-btn hidden" id="backBtn" onclick="goBack()">← 返回</button>
+  </div>
+</div>
+
+<div class="container" id="app">
+  <div class="loading">
+    <div class="spinner"></div>
+    <div>正在加载练习数据...</div>
+  </div>
+</div>
+
+<script>
+let DATA = [];
+let viewState = { view: 'home', categoryIdx: null, convIdx: null, answers: {}, submitted: false };
+
+async function loadData() {
+  const resp = await fetch('data.json');
+  DATA = await resp.json();
+  renderHome();
+}
+
+function renderHome() {
+  viewState = { view: 'home', categoryIdx: null, convIdx: null, answers: {}, submitted: false };
+  document.getElementById('backBtn').classList.add('hidden');
+
+  const html = `
+    <h2 style="font-size:22px;margin-bottom:20px;">选择练习类别</h2>
+    <div class="category-grid">
+      ${DATA.map((cat, i) => {
+        const convs = cat.conversations || [];
+        const withAudio = convs.filter(c => c.audio).length;
+        const icons = {
+          'Dining':'🍽️','Education':'📚','Shopping':'🛒','Entertainment':'🎬',
+          'Health':'🏥','Hobby':'🎨','Service':'🔧','Social':'👥','Travel':'✈️'
+        };
+        const icon = icons[cat.clean_category] || '📝';
+        return `
+          <div class="category-card" onclick="selectCategory(${i})">
+            <div class="icon">${icon}</div>
+            <div class="name">${cat.clean_category}</div>
+            <div class="count">${convs.length} 篇对话 · ${withAudio} 音频</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('app').innerHTML = html;
+}
+
+function selectCategory(idx) {
+  viewState.view = 'category';
+  viewState.categoryIdx = idx;
+  document.getElementById('backBtn').classList.remove('hidden');
+  renderCategoryList();
+}
+
+function renderCategoryList() {
+  const cat = DATA[viewState.categoryIdx];
+  const convs = cat.conversations || [];
+
+  const html = `
+    <h2 style="font-size:22px;margin-bottom:20px;">${cat.clean_category} <span style="font-size:14px;color:var(--text-secondary);font-weight:400;">(${convs.length} 篇)</span></h2>
+    <div class="conv-list">
+      ${convs.map((conv, i) => {
+        const title = conv.title || `Conversation ${conv.number}`;
+        const hasAudio = !!conv.audio;
+        const qCount = (conv.questions || []).length;
+        return `
+          <div class="conv-item" onclick="startPractice(${i})">
+            <div class="conv-num">${conv.number}</div>
+            <div class="conv-title">${title}</div>
+            <div class="conv-info">${qCount} 题 ${!hasAudio ? '<span class="no-audio">无音频</span>' : '🎵'}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('app').innerHTML = html;
+}
+
+function startPractice(convIdx) {
+  viewState.view = 'practice';
+  viewState.convIdx = convIdx;
+  viewState.answers = {};
+  viewState.submitted = false;
+  renderPractice();
+}
+
+function renderPractice() {
+  const cat = DATA[viewState.categoryIdx];
+  const conv = cat.conversations[viewState.convIdx];
+  const title = conv.title || `Conversation ${conv.number}`;
+  const questions = conv.questions || [];
+
+  const audioHtml = conv.audio ? `
+    <div class="audio-player-wrap">
+      <audio controls autoplay>
+        <source src="audio/${encodeURIComponent(cat.category)}/${conv.audio.split('/').map(encodeURIComponent).join('/')}" type="audio/mpeg">
+        您的浏览器不支持音频播放。
+      </audio>
+    </div>
+    <div class="audio-hint">🎧 先听音频，再回答下方题目。答案和原文将在提交后显示。</div>
+  ` : `
+    <div class="audio-hint" style="padding:16px;background:#fef3c7;border-radius:10px;">⚠️ 此对话暂无音频文件</div>
+  `;
+
+  const questionsHtml = questions.map((q, qi) => {
+    const opts = q.options || {};
+    const optLetters = ['A','B','C','D'].filter(l => opts[l]);
+    const selectedAns = viewState.answers[qi];
+    const isSubmitted = viewState.submitted;
+
+    return `
+      <div class="question-card" id="qcard-${qi}">
+        <div class="q-header">
+          <div class="q-num">${qi + 1}</div>
+          <div class="q-text">${q.question}</div>
+        </div>
+        <div class="option-list">
+          ${optLetters.map(l => {
+            let cls = 'option-item';
+            if (isSubmitted) {
+              cls += ' disabled';
+              if (l === q.answer) cls += ' correct';
+              if (l === selectedAns && l !== q.answer) cls += ' incorrect';
+            } else if (l === selectedAns) {
+              cls += ' selected';
+            }
+            return `
+              <div class="${cls}" ${isSubmitted ? '' : `onclick="selectAnswer(${qi}, '${l}')"`}>
+                <span class="opt-letter">${l}.</span>
+                <span class="opt-text">${opts[l]}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="explanation ${isSubmitted ? 'show' : ''}">
+          <span class="exp-label">答案：${q.answer || 'N/A'}</span>
+          ${q.explanation ? `<br>${q.explanation}` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const submitHtml = viewState.submitted ? '' : `
+    <div class="submit-section">
+      <button class="btn-primary" onclick="submitAnswers()" id="submitBtn">提交答案</button>
+    </div>
+  `;
+
+  // Score
+  let scoreHtml = '';
+  if (viewState.submitted) {
+    let correct = 0;
+    questions.forEach((q, qi) => {
+      if (viewState.answers[qi] === q.answer) correct++;
+    });
+    scoreHtml = `
+      <div class="score-banner show">
+        <div class="score">${correct} / ${questions.length}</div>
+        <div class="score-label">${correct === questions.length ? '全部正确！🎉' : '查看下方答案解析和原文'}</div>
+      </div>
+    `;
+  }
+
+  // Transcript
+  const transcriptHtml = viewState.submitted && conv.transcript && conv.transcript.length > 0 ? `
+    <div class="transcript-section show">
+      <h2>📄 听力原文</h2>
+      <div class="transcript-content">
+        ${conv.transcript.map(line => {
+          const m = line.match(/^(\w+):\s*(.*)/);
+          if (m) {
+            return `<div class="transcript-line"><span class="speaker">${m[1]}:</span> ${m[2]}</div>`;
+          }
+          return `<div class="transcript-line">${line}</div>`;
+        }).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  // Nav
+  const navHtml = viewState.submitted ? `
+    <div class="nav-buttons">
+      <button class="btn-secondary" onclick="renderCategoryList()">← 返回列表</button>
+      <div style="display:flex;gap:8px;">
+        ${viewState.convIdx > 0 ? `<button class="btn-secondary" onclick="startPractice(${viewState.convIdx - 1})">← 上一篇</button>` : ''}
+        ${viewState.convIdx < cat.conversations.length - 1 ? `<button class="btn-secondary" onclick="startPractice(${viewState.convIdx + 1})">下一篇 →</button>` : ''}
+      </div>
+    </div>
+  ` : '';
+
+  const html = `
+    <div class="practice-view">
+      <div class="audio-section">
+        <h2>🎵 ${title} <span class="conv-title">· ${cat.clean_category}</span></h2>
+        ${audioHtml}
+      </div>
+      <div class="questions-section">
+        <h2>📝 题目</h2>
+        ${questionsHtml}
+      </div>
+      ${submitHtml}
+      ${scoreHtml}
+      ${transcriptHtml}
+      ${navHtml}
+    </div>
+  `;
+  document.getElementById('app').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function selectAnswer(qIdx, letter) {
+  viewState.answers[qIdx] = letter;
+  // Update UI without full re-render
+  const opts = document.querySelectorAll(`#qcard-${qIdx} .option-item`);
+  opts.forEach(el => {
+    el.classList.remove('selected');
+    const optLetter = el.querySelector('.opt-letter').textContent[0];
+    if (optLetter === letter) el.classList.add('selected');
+  });
+}
+
+function submitAnswers() {
+  const cat = DATA[viewState.categoryIdx];
+  const conv = cat.conversations[viewState.convIdx];
+  const questions = conv.questions || [];
+  const unanswered = questions.filter((_, qi) => !viewState.answers[qi]).length;
+
+  if (unanswered > 0) {
+    if (!confirm(`还有 ${unanswered} 题未作答，确定提交吗？`)) return;
+  }
+  viewState.submitted = true;
+  renderPractice();
+}
+
+function goBack() {
+  if (viewState.view === 'practice') {
+    viewState.view = 'category';
+    renderCategoryList();
+  } else if (viewState.view === 'category') {
+    renderHome();
+  }
+}
+
+// Init
+loadData().catch(err => {
+  document.getElementById('app').innerHTML = `<div class="loading">加载失败: ${err.message}</div>`;
+});
+</script>
+
+</body>
+</html>
