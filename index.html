@@ -510,6 +510,23 @@ body {
   margin-top: 12px;
   line-height: 1.6;
 }
+
+/* Score badges */
+.category-card .stats {
+  font-size: 12px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.conv-score {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.conv-score.high { color: var(--success); }
+.conv-score.mid { color: var(--warning); }
+.conv-score.low { color: var(--danger); }
 </style>
 </head>
 <body>
@@ -535,6 +552,38 @@ body {
 let DATA = [];
 let viewState = { view: 'home', categoryIdx: null, convIdx: null, answers: {}, submitted: false, phase: 'audio' };
 
+function getScore(catIdx, convIdx) {
+  const key = `toefl_${catIdx}_${convIdx}`;
+  const data = localStorage.getItem(key);
+  return data ? JSON.parse(data) : null;
+}
+
+function saveScore(catIdx, convIdx, correct, total) {
+  const key = `toefl_${catIdx}_${convIdx}`;
+  localStorage.setItem(key, JSON.stringify({ correct, total }));
+}
+
+function getCategoryStats(catIdx) {
+  const cat = DATA[catIdx];
+  if (!cat) return { completed: 0, total: 0, rate: 0 };
+  const convs = cat.conversations || [];
+  let completed = 0, totalCorrect = 0, totalQuestions = 0;
+  convs.forEach((_, i) => {
+    const s = getScore(catIdx, i);
+    if (s) { completed++; totalCorrect += s.correct; totalQuestions += s.total; }
+  });
+  return {
+    completed, total: convs.length,
+    rate: totalQuestions > 0 ? Math.round(totalCorrect / totalQuestions * 100) : 0
+  };
+}
+
+function rateClass(rate) {
+  if (rate >= 80) return 'high';
+  if (rate >= 50) return 'mid';
+  return 'low';
+}
+
 async function loadData() {
   const resp = await fetch('data.json');
   DATA = await resp.json();
@@ -556,11 +605,16 @@ function renderHome() {
           'Health':'🏥','Hobby':'🎨','Service':'🔧','Social':'👥','Travel':'✈️'
         };
         const icon = icons[cat.clean_category] || '📝';
+        const stats = getCategoryStats(i);
+        const statsHtml = stats.completed > 0
+          ? `<div class="stats" style="color: var(--${rateClass(stats.rate) === 'high' ? 'success' : rateClass(stats.rate) === 'mid' ? 'warning' : 'danger'});">✅ ${stats.completed}/${stats.total} · 正确率 ${stats.rate}%</div>`
+          : '';
         return `
           <div class="category-card" onclick="selectCategory(${i})">
             <div class="icon">${icon}</div>
             <div class="name">${cat.clean_category}</div>
-            <div class="count">${convs.length} 篇对话 · ${withAudio} 音频</div>
+            <div class="count">${convs.length} 篇 · ${withAudio} 音频</div>
+            ${statsHtml}
           </div>
         `;
       }).join('')}
@@ -587,11 +641,15 @@ function renderCategoryList() {
         const title = conv.title || `Conversation ${conv.number}`;
         const hasAudio = !!conv.audio;
         const qCount = (conv.questions || []).length;
+        const score = getScore(viewState.categoryIdx, i);
+        const scoreHtml = score
+          ? `<span class="conv-score ${rateClass(Math.round(score.correct / score.total * 100))}"> · ${score.correct}/${score.total} (${Math.round(score.correct / score.total * 100)}%)</span>`
+          : '';
         return `
           <div class="conv-item" onclick="startPractice(${i})">
             <div class="conv-num">${conv.number}</div>
             <div class="conv-title">${title}</div>
-            <div class="conv-info">${qCount} 题 ${!hasAudio ? '<span class="no-audio">无音频</span>' : '🎵'}</div>
+            <div class="conv-info">${qCount} 题 ${!hasAudio ? '<span class="no-audio">无音频</span>' : '🎵'}${scoreHtml}</div>
           </div>
         `;
       }).join('')}
@@ -642,6 +700,10 @@ function renderPractice() {
       </div>
     `;
     document.getElementById('app').innerHTML = html;
+    const audioEl = document.querySelector('.audio-player-wrap audio');
+    if (audioEl) {
+      audioEl.addEventListener('ended', () => showQuestions());
+    }
     window.scrollTo(0, 0);
     return;
   }
@@ -778,6 +840,11 @@ function submitAnswers() {
   if (unanswered > 0) {
     if (!confirm(`还有 ${unanswered} 题未作答，确定提交吗？`)) return;
   }
+  let correct = 0;
+  questions.forEach((q, qi) => {
+    if (viewState.answers[qi] === q.answer) correct++;
+  });
+  saveScore(viewState.categoryIdx, viewState.convIdx, correct, questions.length);
   viewState.submitted = true;
   renderPractice();
 }
