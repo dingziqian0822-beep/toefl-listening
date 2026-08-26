@@ -482,6 +482,34 @@ body {
 }
 
 .hidden { display: none !important; }
+
+/* Audio-only phase */
+.show-questions-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 14px 48px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+  margin-top: 8px;
+}
+
+.show-questions-btn:hover {
+  background: var(--primary-dark);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+.audio-only-hint {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  line-height: 1.6;
+}
 </style>
 </head>
 <body>
@@ -505,7 +533,7 @@ body {
 
 <script>
 let DATA = [];
-let viewState = { view: 'home', categoryIdx: null, convIdx: null, answers: {}, submitted: false };
+let viewState = { view: 'home', categoryIdx: null, convIdx: null, answers: {}, submitted: false, phase: 'audio' };
 
 async function loadData() {
   const resp = await fetch('data.json');
@@ -577,6 +605,7 @@ function startPractice(convIdx) {
   viewState.convIdx = convIdx;
   viewState.answers = {};
   viewState.submitted = false;
+  viewState.phase = 'audio';
   renderPractice();
 }
 
@@ -585,18 +614,37 @@ function renderPractice() {
   const conv = cat.conversations[viewState.convIdx];
   const title = conv.title || `Conversation ${conv.number}`;
   const questions = conv.questions || [];
+  const isAudioPhase = viewState.phase === 'audio' && !viewState.submitted;
 
   const audioHtml = conv.audio ? `
     <div class="audio-player-wrap">
-      <audio controls autoplay>
+      <audio controls ${isAudioPhase ? 'autoplay' : ''}>
         <source src="audio/${encodeURIComponent(cat.category)}/${conv.audio.split('/').map(encodeURIComponent).join('/')}" type="audio/mpeg">
         您的浏览器不支持音频播放。
       </audio>
     </div>
-    <div class="audio-hint">🎧 先听音频，再回答下方题目。答案和原文将在提交后显示。</div>
   ` : `
     <div class="audio-hint" style="padding:16px;background:#fef3c7;border-radius:10px;">⚠️ 此对话暂无音频文件</div>
   `;
+
+  // Audio-only phase: just audio + show questions button
+  if (isAudioPhase) {
+    const html = `
+      <div class="practice-view">
+        <div class="audio-section">
+          <h2>🎵 ${title} <span class="conv-title">· ${cat.clean_category}</span></h2>
+          ${audioHtml}
+          <div class="audio-only-hint">🎧 请先完整听一遍音频，听完后点击下方按钮显示题目</div>
+          <div style="text-align:center;margin-top:16px;">
+            <button class="show-questions-btn" onclick="showQuestions()">显示题目 →</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('app').innerHTML = html;
+    window.scrollTo(0, 0);
+    return;
+  }
 
   const questionsHtml = questions.map((q, qi) => {
     const opts = q.options || {};
@@ -689,6 +737,7 @@ function renderPractice() {
       <div class="audio-section">
         <h2>🎵 ${title} <span class="conv-title">· ${cat.clean_category}</span></h2>
         ${audioHtml}
+        ${!viewState.submitted ? '<div class="audio-hint">🎧 可重复听音频，结合音频回答下方题目</div>' : ''}
       </div>
       <div class="questions-section">
         <h2>📝 题目</h2>
@@ -702,6 +751,11 @@ function renderPractice() {
   `;
   document.getElementById('app').innerHTML = html;
   window.scrollTo(0, 0);
+}
+
+function showQuestions() {
+  viewState.phase = 'questions';
+  renderPractice();
 }
 
 function selectAnswer(qIdx, letter) {
